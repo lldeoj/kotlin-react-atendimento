@@ -1,0 +1,25 @@
+Quero criar uma estrutura de 2 microserviços e 1 api em kotlin.
+Estes serviços irão consumir as mensagens do kafka.
+O banco de dados utilizado pela API será MongoDB.
+O banco de dados utilizado pelos microserviços será Postgres.
+
+1 - API
+Será uma API RestFull em kotlin que irá receber os dados bancários dos clientes.
+Teremos 3 endpoints 
+1.1 - POST bank para registro de dados bancários que será registrado. Essa informacão será gravada no banco de dados Mongo, na collection bankRegister com o status Received
+1.2 - PUT bank/status para atualizar o status dos registros bancários enviados pelos clientes
+1.3 - GET bank recebendo o id do registro no mongo, irá retornar as informações existentes no banco.
+1.4 - POST bank/extrato para solicitar a criação do extrato da conta do cliente, informando agencia, numero da conta, data inicio, data fim. As solictações serão armazenadas em uma collection bankRequestData onde será armazenado a solicitação com o status Waiting
+1.5 - PUT bank/extrato para atualizar o status das solicitações
+1.5 - GET bank/extrato para retornar os dados da collection bankRequestData quando enviado o id do registro dos dados no mongo, retornado pelo post. 
+1.3 - GET bank/S
+
+model 
+dados bancários >> { agency: string, account: string, description: string, total: decimal, dt: timestamp (utc)}
+extrato >> { agency: string, account: string, dtStart: date, dEnd: date, dt: timestamp (utc)}
+
+data on bankRegister
+{ _id: uuid, agency: string, account: string, description: string, total: decimal, dt: timestamp (utc), events: [{ status : string, dt: timestamp (utc)}]}
+
+data on bankRequestData
+{ _id: uuid, agency: string, account: string, dtStart: date, dEnd: date, result: object, dt: timestamp (utc), events: [{ status : string, dt: timestamp (utc)}]}

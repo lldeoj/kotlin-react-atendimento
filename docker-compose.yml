@@ -1,0 +1,42 @@
+services:
+  mongo:
+    image: mongo:6.0
+    container_name: fm_mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: fm_rabbit
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+  app:
+    build: .
+    container_name: fm_app
+    depends_on:
+      - mongo
+      - rabbitmq
+    environment:
+      SPRING_DATA_MONGODB_URI: mongodb://mongo:27017/flowpay
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_PORT: "5672"
+    ports:
+      - "8080:8080"
+    restart: on-failure
+  frontend:
+    build: ./frontend
+    container_name: fm_frontend
+    depends_on:
+      - app
+    ports:
+      - "5173:80"
+    restart: unless-stopped
+
+volumes:
+  mongo-data:
